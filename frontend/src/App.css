@@ -426,33 +426,6 @@ td {
   align-items: center;
 }
 
-@media (min-width: 1200px) and (min-height: 760px) {
-  .contenido-ventas {
-    display: flex;
-    flex-direction: column;
-    block-size: 100dvh;
-    min-block-size: 0;
-    overflow: hidden;
-    padding-block: 16px;
-  }
-
-  .contenido-ventas .encabezado {
-    flex: none;
-    margin-bottom: 12px;
-  }
-
-  .contenido-ventas .encabezado p {
-    margin-top: 5px;
-  }
-
-  .contenido-ventas > .ventas-modulo {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-block-size: 0;
-  }
-}
-
 /* Rectangulo morado compacto */
 
 .bienvenida-compacta {

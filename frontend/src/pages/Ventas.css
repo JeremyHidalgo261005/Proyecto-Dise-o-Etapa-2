@@ -17,41 +17,6 @@
   margin-bottom: 24px;
 }
 
-@media (min-width: 1200px) and (min-height: 760px) {
-  .contenido-ventas .ventas-cabecera {
-    flex: none;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .contenido-ventas .ventas-pantalla-grid {
-    flex: 1;
-    min-block-size: 0;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
-    gap: 16px;
-  }
-
-  .contenido-ventas .ventas-panel-catalogo,
-  .contenido-ventas .panel.ventas-panel-factura {
-    block-size: 100%;
-    min-block-size: 0;
-    max-block-size: none;
-  }
-
-  .contenido-ventas .catalogo-scroll,
-  .contenido-ventas .factura-cuerpo-tabla {
-    flex: 1;
-    min-block-size: 0;
-    max-block-size: none;
-  }
-
-  .contenido-ventas .catalogo-scroll {
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-}
-
 .ventas-cabecera h2 {
   margin: 0 0 6px;
   color: #16192f;
