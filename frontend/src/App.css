@@ -15,6 +15,32 @@
   background: var(--color-canvas);
 }
 
+@media (min-width: 769px) {
+  .aplicacion {
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .aplicacion > .sidebar {
+    position: sticky;
+    inset-block-start: 0;
+    align-self: flex-start;
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .contenido {
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
 .encabezado {
   display: flex;
   justify-content: space-between;
