@@ -45,6 +45,11 @@
     min-block-size: 0;
     max-block-size: none;
   }
+
+  .contenido-ventas .catalogo-scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 }
 
 .ventas-cabecera h2 {
@@ -154,9 +159,17 @@
 .catalogo-scroll {
   max-height: 520px;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
   padding-right: 4px;
   scrollbar-width: thin;
   scrollbar-color: #bfc3df #f7f8fc;
+}
+
+.catalogo-scroll:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .catalogo-lista {

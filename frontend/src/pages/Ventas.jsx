@@ -504,7 +504,8 @@ function Ventas({ cambiarPagina, usuario }) {
           ) : errorProductos ? (
             <div className="catalogo-error" role="alert">⚠️ {errorProductos}</div>
           ) : (
-            <div className="catalogo-scroll">
+            <div className="catalogo-scroll" role="region"
+              aria-label="Lista desplazable de productos disponibles" tabIndex={0}>
               {productosFiltrados.length === 0 ? (
                 <p className="catalogo-vacio-texto">
                   No se encontraron productos coincidentes.
