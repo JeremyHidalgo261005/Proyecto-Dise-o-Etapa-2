@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
-from .servicios import procesar_consulta_chat, generar_recomendaciones_inventario, obtener_cliente_gemini
+from .servicios import procesar_consulta_chat, generar_recomendaciones_inventario
 
 
 class ChatInventarioView(APIView):
@@ -22,12 +22,8 @@ class ChatInventarioView(APIView):
             )
 
         historial = request.data.get('historial', [])
-        respuesta = procesar_consulta_chat(mensaje, historial)
-
-        return Response({
-            'respuesta': respuesta,
-            'gemini_activo': obtener_cliente_gemini() is not None
-        }, status=status.HTTP_200_OK)
+        resultado = procesar_consulta_chat(mensaje, historial)
+        return Response(resultado, status=status.HTTP_200_OK)
 
 
 class GenerarRecomendacionView(APIView):
@@ -37,8 +33,11 @@ class GenerarRecomendacionView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        recomendacion = generar_recomendaciones_inventario()
+        resultado = generar_recomendaciones_inventario()
         return Response({
-            'recomendacion': recomendacion,
-            'gemini_activo': obtener_cliente_gemini() is not None
+            'recomendacion': resultado['respuesta'],
+            'fuente': resultado['fuente'],
+            'gemini_activo': resultado['gemini_activo'],
+            'generado_en': resultado['generado_en'],
+            'datos_utilizados': resultado['datos_utilizados'],
         }, status=status.HTTP_200_OK)
