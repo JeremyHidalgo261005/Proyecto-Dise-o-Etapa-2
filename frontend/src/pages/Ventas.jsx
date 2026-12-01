@@ -140,8 +140,23 @@ function Ventas({ cambiarPagina, usuario }) {
   // ==========================================
   // AGREGAR / MODIFICAR PRODUCTOS EN FACTURA
   // ==========================================
+  function validarStock(producto, cantidadSolicitada) {
+    const stockDisponible = Number(producto.stock_actual)
+    if (!Number.isFinite(stockDisponible) || cantidadSolicitada <= stockDisponible) return true
+
+    notificar(
+      `Stock insuficiente para ${producto.nombre}. Disponibles: ${stockDisponible}; solicitadas: ${cantidadSolicitada}.`,
+      'advertencia'
+    )
+    return false
+  }
+
   function agregarProducto(producto) {
     if (!producto) return
+
+    const actual = itemsFactura.find((item) => item.producto.id === producto.id)
+    const nuevaCantidad = (actual?.cantidad || 0) + 1
+    if (!validarStock(producto, nuevaCantidad)) return
 
     desplazarFacturaTrasAgregar.current = true
     setItemsFactura((anteriores) => {
@@ -180,6 +195,9 @@ function Ventas({ cambiarPagina, usuario }) {
       eliminarArticulo(idProducto)
       return
     }
+
+    const actual = itemsFactura.find((item) => item.producto.id === idProducto)
+    if (!actual || !validarStock(actual.producto, nuevaCantidad)) return
 
     setItemsFactura((anteriores) =>
       anteriores.map((it) => {
@@ -605,6 +623,7 @@ function Ventas({ cambiarPagina, usuario }) {
                           <input
                             type="number"
                             min="1"
+                            max={it.producto.stock_actual}
                             value={it.cantidad}
                             onChange={(e) => {
                               const v = parseInt(e.target.value, 10)
