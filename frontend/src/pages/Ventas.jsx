@@ -481,7 +481,7 @@ function Ventas({ cambiarPagina, usuario }) {
               ref={inputBuscarRef}
               type="text"
               placeholder="Buscar por nombre o código de barras..."
-              aria-label="Buscar productos" data-tooltip="Buscar por nombre o código de barras"
+              aria-label="Buscar productos"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               onKeyDown={manejarEnterBusqueda}
