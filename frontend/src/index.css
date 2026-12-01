@@ -17,6 +17,38 @@
   --color-texto: #19364f;
   --color-texto-secundario: #516c81;
   --color-borde: #c4d7e5;
+
+  /* Alias semánticos usados por los estilos añadidos en fase-3. */
+  --color-background: var(--color-dominante);
+  --color-surface: var(--color-superficie);
+  --color-surface-muted: var(--color-secundario-suave);
+  --color-text-primary: var(--color-texto);
+  --color-text-secondary: var(--color-texto-secundario);
+  --color-border: var(--color-borde);
+  --color-action: var(--color-secundario);
+  --color-action-hover: var(--color-secundario-oscuro);
+  --color-accent: var(--color-acento);
+  --color-focus: #3d6a8e;
+  --color-success: var(--color-analogo);
+  --color-success-surface: #e8f5f2;
+  --color-success-border: #c8e6df;
+  --color-warning: #8c5b00;
+  --color-warning-surface: #fff6e2;
+  --color-warning-border: #ead39d;
+  --color-danger: var(--color-acento-oscuro);
+  --color-danger-surface: #fff1eb;
+  --color-danger-border: #ffdccd;
+  --color-on-action: #ffffff;
+
+  --color-navy: var(--color-text-primary);
+  --color-blue: var(--color-secundario);
+  --color-blue-strong: var(--color-secundario-oscuro);
+  --color-lavender: var(--color-focus);
+  --color-coral: var(--color-acento);
+  --color-coral-light: #ffb899;
+  --color-canvas: var(--color-background);
+  --color-text: var(--color-text-primary);
+  --color-muted: var(--color-text-secondary);
 }
 
 * {
@@ -27,6 +59,7 @@ body {
   margin: 0;
   min-width: 320px;
   background: var(--color-dominante);
+  color: var(--color-texto);
 }
 
 button {

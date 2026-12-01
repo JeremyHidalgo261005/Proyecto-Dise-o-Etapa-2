@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmarLote from '../components/ConfirmarLote'
 import { BarraSeleccion, CabeceraSeleccion, CeldaSeleccion } from '../components/SeleccionTabla'
 import { useSeleccionTabla } from '../components/useSeleccionTabla'
+import AyudaTablaMovil from '../components/AyudaTablaMovil'
 import './Productos.css'
 
 const formularioInicial = {
@@ -131,6 +132,7 @@ function Productos({ cambiarPagina, usuario }) {
   const [formulario, setFormulario] = useState(formularioInicial)
   const [editandoId, setEditandoId] = useState(null)
   const [busqueda, setBusqueda] = useState('')
+  const [vistaTarjetasMovil, setVistaTarjetasMovil] = useState(false)
 
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
@@ -781,10 +783,49 @@ function Productos({ cambiarPagina, usuario }) {
         {cargando ? (
           <TablaEnCarga columnas={esAdministrador ? 10 : 6} mensaje="Cargando productos…" />
         ) : !errorCarga && (
+          <div className="productos-vista-registros">
+          <button type="button" className="tabla-vista-movil"
+            aria-pressed={vistaTarjetasMovil}
+            onClick={() => setVistaTarjetasMovil((actual) => !actual)}>
+            {vistaTarjetasMovil ? 'Ver tabla' : 'Ver tarjetas'}
+          </button>
+          {vistaTarjetasMovil ? (
+            <div className="productos-tarjetas-movil" role="list" aria-label="Productos registrados">
+              {productosFiltrados.map((producto) => (
+                <article className="producto-tarjeta-movil" role="listitem" key={producto.id}>
+                  <label className="producto-tarjeta-seleccion">
+                    <input type="checkbox" checked={seleccion.marcada(producto)}
+                      aria-label={'Seleccionar ' + producto.nombre}
+                      onChange={() => seleccion.alternar(producto.id)} />
+                    Seleccionar producto
+                  </label>
+                  <h3>{producto.nombre}</h3>
+                  <dl>
+                    <div><dt>Código</dt><dd>{producto.codigo}</dd></div>
+                    <div><dt>Precio</dt><dd>{formatoPrecio.format(Number(producto.precio))}</dd></div>
+                    <div><dt>Stock</dt><dd>{producto.stock_actual}</dd></div>
+                    {esAdministrador && (
+                      <>
+                        <div><dt>Costo</dt><dd>{formatoPrecio.format(Number(producto.costo))}</dd></div>
+                        <div><dt>Stock mínimo</dt><dd>{producto.stock_minimo}</dd></div>
+                        <div><dt>Categoría</dt><dd>{nombreCategoria(producto.categoria)}</dd></div>
+                        <div><dt>Proveedor</dt><dd>{nombreProveedor(producto.proveedor)}</dd></div>
+                      </>
+                    )}
+                    <div><dt>Estado</dt><dd>{producto.estado ? 'Activo' : 'Inactivo'}</dd></div>
+                  </dl>
+                </article>
+              ))}
+              {!productosFiltrados.length && <p className="tabla-vacia">No se encontraron productos.</p>}
+            </div>
+          ) : (
+          <>
+          <AyudaTablaMovil id="ayuda-tabla-productos" />
           <div
             className="tabla-contenedor productos-tabla-scroll"
             role="region"
             aria-label="Tabla de productos registrados"
+            aria-describedby="ayuda-tabla-productos"
             tabIndex={0}
           >
             <table>
@@ -879,6 +920,9 @@ function Productos({ cambiarPagina, usuario }) {
                 )}
               </tbody>
             </table>
+          </div>
+          </>
+          )}
           </div>
         )}
       </section>

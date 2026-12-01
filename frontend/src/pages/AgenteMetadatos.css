@@ -1,0 +1,24 @@
+.agente-metadatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.agente-metadatos strong {
+  color: var(--color-text-primary);
+}
+
+.agente-validacion {
+  margin: 8px 0 14px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}

@@ -93,6 +93,25 @@ function Ventas({ cambiarPagina, usuario }) {
   const [ventaExitosa, setVentaExitosa] = useState(null)
 
   const inputBuscarRef = useRef(null)
+  const facturaScrollRef = useRef(null)
+  const desplazarFacturaTrasAgregar = useRef(false)
+
+  useEffect(() => {
+    if (!desplazarFacturaTrasAgregar.current) return
+
+    const contenedor = facturaScrollRef.current
+    if (!contenedor) return
+
+    desplazarFacturaTrasAgregar.current = false
+    const movimientoReducido = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    contenedor.scrollTo({
+      top: contenedor.scrollHeight,
+      behavior: movimientoReducido ? 'auto' : 'smooth'
+    })
+  }, [itemsFactura])
 
   // Cargar productos desde la API
   useEffect(() => {
@@ -121,9 +140,25 @@ function Ventas({ cambiarPagina, usuario }) {
   // ==========================================
   // AGREGAR / MODIFICAR PRODUCTOS EN FACTURA
   // ==========================================
+  function validarStock(producto, cantidadSolicitada) {
+    const stockDisponible = Number(producto.stock_actual)
+    if (!Number.isFinite(stockDisponible) || cantidadSolicitada <= stockDisponible) return true
+
+    notificar(
+      `Stock insuficiente para ${producto.nombre}. Disponibles: ${stockDisponible}; solicitadas: ${cantidadSolicitada}.`,
+      'advertencia'
+    )
+    return false
+  }
+
   function agregarProducto(producto) {
     if (!producto) return
 
+    const actual = itemsFactura.find((item) => item.producto.id === producto.id)
+    const nuevaCantidad = (actual?.cantidad || 0) + 1
+    if (!validarStock(producto, nuevaCantidad)) return
+
+    desplazarFacturaTrasAgregar.current = true
     setItemsFactura((anteriores) => {
       const indice = anteriores.findIndex((it) => it.producto.id === producto.id)
       if (indice >= 0) {
@@ -160,6 +195,9 @@ function Ventas({ cambiarPagina, usuario }) {
       eliminarArticulo(idProducto)
       return
     }
+
+    const actual = itemsFactura.find((item) => item.producto.id === idProducto)
+    if (!actual || !validarStock(actual.producto, nuevaCantidad)) return
 
     setItemsFactura((anteriores) =>
       anteriores.map((it) => {
@@ -461,7 +499,7 @@ function Ventas({ cambiarPagina, usuario }) {
               ref={inputBuscarRef}
               type="text"
               placeholder="Buscar por nombre o código de barras..."
-              aria-label="Buscar productos" data-tooltip="Buscar por nombre o código de barras"
+              aria-label="Buscar productos"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               onKeyDown={manejarEnterBusqueda}
@@ -484,7 +522,8 @@ function Ventas({ cambiarPagina, usuario }) {
           ) : errorProductos ? (
             <div className="catalogo-error" role="alert">⚠️ {errorProductos}</div>
           ) : (
-            <div className="catalogo-scroll">
+            <div className="catalogo-scroll" role="region"
+              aria-label="Lista desplazable de productos disponibles" tabIndex={0}>
               {productosFiltrados.length === 0 ? (
                 <p className="catalogo-vacio-texto">
                   No se encontraron productos coincidentes.
@@ -540,7 +579,7 @@ function Ventas({ cambiarPagina, usuario }) {
           </div>
 
           {/* TABLA DE LA FACTURA */}
-          <div className="factura-cuerpo-tabla"
+          <div className="factura-cuerpo-tabla" ref={facturaScrollRef}
             role={itemsFactura.length ? 'region' : undefined}
             aria-label={itemsFactura.length ? 'Artículos de la factura' : undefined}
             tabIndex={itemsFactura.length ? 0 : undefined}>
@@ -584,6 +623,7 @@ function Ventas({ cambiarPagina, usuario }) {
                           <input
                             type="number"
                             min="1"
+                            max={it.producto.stock_actual}
                             value={it.cantidad}
                             onChange={(e) => {
                               const v = parseInt(e.target.value, 10)

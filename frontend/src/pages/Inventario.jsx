@@ -1,5 +1,6 @@
 import { BarraSeleccion, CabeceraSeleccion, CeldaSeleccion } from '../components/SeleccionTabla'
 import { useSeleccionTabla } from '../components/useSeleccionTabla'
+import AyudaTablaMovil from '../components/AyudaTablaMovil'
 import { EsqueletoTabla, IndicadorCarga } from '../components/CargaUI'
 import { useErrorConAviso, useNotificar } from '../components/avisos'
 import { cerrarConAnimacion } from '../components/transiciones'
@@ -387,7 +388,9 @@ function Inventario({ cambiarPagina, usuario }) {
             dialogoHistorial.current.showModal()
           }
         }] : []} />
-        <div className="tabla-contenedor" role="region" aria-label="Historial de movimientos" tabIndex={0}>
+        <AyudaTablaMovil id="ayuda-tabla-movimientos" />
+        <div className="tabla-contenedor" role="region" aria-label="Historial de movimientos"
+          aria-describedby="ayuda-tabla-movimientos" tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -2,6 +2,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useState, useEffect, useRef } from 'react'
 import './Recomendaciones.css'
+import './AgenteMetadatos.css'
 
 // Obtener el token de seguridad CSRF
 async function obtenerTokenCSRF() {
@@ -17,6 +18,36 @@ async function obtenerTokenCSRF() {
   return datos.csrfToken
 }
 
+function MetadatosRespuesta({ metadatos }) {
+  if (!metadatos) return null
+
+  const datos = metadatos.datos_utilizados || {}
+  const fecha = metadatos.generado_en
+    ? new Intl.DateTimeFormat('es-CR', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      }).format(new Date(metadatos.generado_en))
+    : 'No disponible'
+  const fuente = metadatos.fuente === 'gemini'
+    ? 'Gemini'
+    : 'Reglas locales'
+
+  return (
+    <p className="agente-metadatos">
+      <span><strong>Fuente:</strong> {fuente}</span>
+      <span><strong>Generado:</strong> {fecha}</span>
+      <span>
+        <strong>Datos:</strong> {datos.productos_activos ?? 0} productos activos;
+        {' '}{datos.productos_bajo_stock ?? 0} bajo mínimo
+        ({datos.productos_bajo_stock_incluidos ?? 0} incluidos) y
+        {' '}{datos.movimientos_recientes_incluidos ?? 0} movimientos recientes.
+        {datos.productos_coincidentes > 0 &&
+          ` Coincidencias de catálogo: ${datos.productos_coincidentes}.`}
+      </span>
+    </p>
+  )
+}
+
 function Recomendaciones({ cambiarPagina }) {
   const [mensajes, setMensajes] = useState([
     {
@@ -29,8 +60,8 @@ function Recomendaciones({ cambiarPagina }) {
   const [cargandoChat, setCargandoChat] = useState(false)
   const [generandoInforme, setGenerandoInforme] = useState(false)
   const [informeRecomendacion, setInformeRecomendacion] = useState('')
+  const [metadatosInforme, setMetadatosInforme] = useState(null)
   const [modalInformeAbierto, setModalInformeAbierto] = useState(false)
-  const [geminiActivo, setGeminiActivo] = useState(false)
   const [error, setError] = useState('')
 
   const chatFinalRef = useRef(null)
@@ -100,13 +131,12 @@ function Recomendaciones({ cambiarPagina }) {
 
       const datos = await resp.json()
 
-      setGeminiActivo(datos.gemini_activo)
-
       setMensajes((prev) => [
         ...prev,
         {
           remitente: 'agente',
-          texto: datos.respuesta
+          texto: datos.respuesta,
+          metadatos: datos
         }
       ])
     } catch (err) {
@@ -149,8 +179,8 @@ function Recomendaciones({ cambiarPagina }) {
 
       const datos = await resp.json()
 
-      setGeminiActivo(datos.gemini_activo)
       setInformeRecomendacion(datos.recomendacion)
+      setMetadatosInforme(datos)
 
       // Abrir el modal al recibir el informe
       setModalInformeAbierto(true)
@@ -264,6 +294,7 @@ function Recomendaciones({ cambiarPagina }) {
                       {m.texto}
                     </ReactMarkdown>
                   </div>
+                  <MetadatosRespuesta metadatos={m.metadatos} />
                 </>
               )}
             </div>
@@ -353,6 +384,11 @@ function Recomendaciones({ cambiarPagina }) {
             <div className="modal-informe-contenido">
               <div className="informe-recomendacion-caja">
                 <h4>Resultado del análisis:</h4>
+                <MetadatosRespuesta metadatos={metadatosInforme} />
+                <p className="agente-validacion">
+                  Usá estas sugerencias como apoyo. Confirmá existencias,
+                  cantidades y proveedor antes de tomar una decisión de compra.
+                </p>
 
                 <div className="informe-contenido-markdown">
                   <ReactMarkdown

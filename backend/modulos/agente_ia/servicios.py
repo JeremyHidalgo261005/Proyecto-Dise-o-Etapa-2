@@ -8,6 +8,7 @@ import json
 from decimal import Decimal
 from django.conf import settings
 from django.db.models import Sum, F, Q
+from django.utils import timezone
 
 # Modelos en modo SOLO LECTURA
 from modulos.productos.models import Producto, Categoria
@@ -41,7 +42,9 @@ def obtener_resumen_inventario_solo_lectura():
     productos_bajo_stock_qs = Producto.objects.filter(
         estado=True,
         stock_actual__lte=F('stock_minimo')
-    ).select_related('categoria', 'proveedor')[:20]
+    ).select_related('categoria', 'proveedor')
+    cantidad_bajo_stock = productos_bajo_stock_qs.count()
+    productos_bajo_stock_qs = productos_bajo_stock_qs[:20]
 
     productos_bajo_stock = []
     for p in productos_bajo_stock_qs:
@@ -78,11 +81,34 @@ def obtener_resumen_inventario_solo_lectura():
 
     return {
         'total_productos_activos': total_productos,
-        'cantidad_bajo_stock': len(productos_bajo_stock),
+        'cantidad_bajo_stock': cantidad_bajo_stock,
         'productos_criticos_bajo_stock': productos_bajo_stock,
         'categorias_muestra': categorias,
         'proveedores_muestra': proveedores,
         'movimientos_recientes': movimientos
+    }
+
+
+def metadatos_respuesta(resumen, fuente, coincidencias=0, limite_criticos=20):
+    """Describe el origen, momento y alcance de los datos usados."""
+    uso_gemini = fuente == 'gemini'
+    productos_incluidos = min(
+        len(resumen['productos_criticos_bajo_stock']),
+        limite_criticos
+    )
+    return {
+        'fuente': fuente,
+        'gemini_activo': uso_gemini,
+        'generado_en': timezone.localtime(timezone.now()).isoformat(timespec='seconds'),
+        'datos_utilizados': {
+            'productos_activos': resumen['total_productos_activos'],
+            'productos_bajo_stock': resumen['cantidad_bajo_stock'],
+            'productos_bajo_stock_incluidos': productos_incluidos,
+            'limite_productos_bajo_stock': limite_criticos,
+            'movimientos_recientes_incluidos': len(resumen['movimientos_recientes']) if uso_gemini else 0,
+            'limite_movimientos_recientes': 15 if uso_gemini else 0,
+            'productos_coincidentes': coincidencias if uso_gemini else 0,
+        },
     }
 
 
@@ -158,6 +184,13 @@ def procesar_consulta_chat(mensaje_usuario, historial=None):
     cliente = obtener_cliente_gemini()
     resumen = obtener_resumen_inventario_solo_lectura()
 
+    if not cliente:
+        # El fallback local solo utiliza el total activo y el resumen de stock crítico.
+        return {
+            'respuesta': generar_respuesta_fallback_inventario(mensaje_usuario, resumen),
+            **metadatos_respuesta(resumen, 'reglas', limite_criticos=5),
+        }
+
     # Si el mensaje menciona un producto específico, hacemos búsqueda puntual
     palabras = [w for w in mensaje_usuario.split() if len(w) > 3]
     coincidencias = []
@@ -177,16 +210,25 @@ INFORMACIÓN ACTUAL DEL SISTEMA (SOLO LECTURA):
 - Productos coincidentes con la consulta: {json.dumps(list(coincidencias_unicas), ensure_ascii=False)}
 """
 
-    if not cliente:
-        # Fallback sin API Key configurada
-        return generar_respuesta_fallback_inventario(mensaje_usuario, resumen)
+    coincidencias_enviadas = len(coincidencias_unicas)
 
     prompt_completo = f"{PROMPT_SISTEMA}\n\n{contexto_datos}\n\nPregunta del usuario: {mensaje_usuario}"
 
     try:
-        return llamar_gemini_con_reintentos(cliente, prompt_completo)
-    except Exception as e:
-        return f"Ocurrió un error al consultar con Gemini ({str(e)}). Aquí un resumen local:\n\n" + generar_respuesta_fallback_inventario(mensaje_usuario, resumen)
+        respuesta = llamar_gemini_con_reintentos(cliente, prompt_completo)
+        return {
+            'respuesta': respuesta,
+            **metadatos_respuesta(resumen, 'gemini', coincidencias_enviadas),
+        }
+    except Exception:
+        respuesta = (
+            'Gemini no está disponible. Esta respuesta se generó localmente con reglas de inventario.\n\n'
+            + generar_respuesta_fallback_inventario(mensaje_usuario, resumen)
+        )
+        return {
+            'respuesta': respuesta,
+            **metadatos_respuesta(resumen, 'reglas', coincidencias_enviadas, limite_criticos=5),
+        }
 
 
 def generar_recomendaciones_inventario():
@@ -216,12 +258,26 @@ Genera un informe ejecutivo de RECOMENDACIONES DE REPOSICIÓN para el administra
 """
 
     if not cliente:
-        return generar_informe_fallback_recomendacion(resumen)
+        return {
+            'respuesta': generar_informe_fallback_recomendacion(resumen),
+            **metadatos_respuesta(resumen, 'reglas', limite_criticos=10),
+        }
 
     try:
-        return llamar_gemini_con_reintentos(cliente, prompt)
-    except Exception as e:
-        return f"Nota: No se pudo conectar a la API de Gemini ({str(e)}). Se generó el informe de contingencia local:\n\n" + generar_informe_fallback_recomendacion(resumen)
+        recomendacion = llamar_gemini_con_reintentos(cliente, prompt)
+        return {
+            'respuesta': recomendacion,
+            **metadatos_respuesta(resumen, 'gemini'),
+        }
+    except Exception:
+        recomendacion = (
+            'Gemini no está disponible. Este informe se generó localmente con reglas de inventario.\n\n'
+            + generar_informe_fallback_recomendacion(resumen)
+        )
+        return {
+            'respuesta': recomendacion,
+            **metadatos_respuesta(resumen, 'reglas', limite_criticos=10),
+        }
 
 
 def generar_respuesta_fallback_inventario(pregunta, resumen):
@@ -230,7 +286,8 @@ def generar_respuesta_fallback_inventario(pregunta, resumen):
     texto = f"ℹ️ *Modo Offline / Asistente Local de MiniGestor*\n\n"
     texto += f"Actualmente hay **{resumen['total_productos_activos']}** productos registrados.\n"
     if criticos:
-        texto += f"⚠️ Se detectaron **{len(criticos)} productos en stock crítico** que requieren reposición:\n"
+        texto += f"⚠️ Se detectaron **{resumen['cantidad_bajo_stock']} productos en stock crítico** que requieren reposición.\n"
+        texto += f"Se muestran hasta {min(5, len(criticos))} productos en este resumen:\n"
         for p in criticos[:5]:
             texto += f"- **{p['nombre']}**: Stock {p['stock_actual']} (Mínimo: {p['stock_minimo']}) - Proveedor: {p['proveedor']}\n"
     else:
@@ -243,11 +300,12 @@ def generar_informe_fallback_recomendacion(resumen):
     """Informe estructurado local cuando no hay API Key activa."""
     criticos = resumen['productos_criticos_bajo_stock']
     informe = "## 📋 Informe de Recomendaciones de Inventario (Reglas de Negocio)\n\n"
-    if not criticos:
+    if not resumen['cantidad_bajo_stock']:
         informe += "✅ **El inventario se encuentra en niveles saludables.** No se detectaron productos por debajo del stock de seguridad.\n"
         return informe
 
-    informe += f"Se identificaron **{len(criticos)} productos críticos** que requieren atención inmediata:\n\n"
+    informe += f"Se identificaron **{resumen['cantidad_bajo_stock']} productos críticos** que requieren atención inmediata.\n"
+    informe += f"Se muestran hasta {min(10, len(criticos))} productos en este informe:\n\n"
     informe += "| Producto | Stock Actual | Mínimo | Sugerencia Compra | Proveedor |\n"
     informe += "| :--- | :---: | :---: | :---: | :--- |\n"
     for p in criticos[:10]:

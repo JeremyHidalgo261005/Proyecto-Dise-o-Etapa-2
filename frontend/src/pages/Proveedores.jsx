@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmarLote from '../components/ConfirmarLote'
 import { BarraSeleccion, CabeceraSeleccion, CeldaSeleccion } from '../components/SeleccionTabla'
 import { useSeleccionTabla } from '../components/useSeleccionTabla'
+import AyudaTablaMovil from '../components/AyudaTablaMovil'
 import './Proveedores.css'
 
 const formularioInicial = {
@@ -534,10 +535,13 @@ function cambiarCampo(evento) {
         {cargando ? (
           <TablaEnCarga columnas={6} mensaje="Cargando proveedores…" />
         ) : !errorCarga && (
+          <>
+          <AyudaTablaMovil id="ayuda-tabla-proveedores" />
           <div
             className="tabla-contenedor proveedores-tabla-scroll"
             role="region"
             aria-label="Tabla de proveedores registrados"
+            aria-describedby="ayuda-tabla-proveedores"
             tabIndex={0}
           >
             <table>
@@ -576,6 +580,7 @@ function cambiarCampo(evento) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

@@ -15,6 +15,32 @@
   background: var(--color-dominante);
 }
 
+@media (min-width: 769px) {
+  .aplicacion {
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .aplicacion > .sidebar {
+    position: sticky;
+    inset-block-start: 0;
+    align-self: flex-start;
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .contenido {
+    block-size: 100dvh;
+    min-block-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
 .encabezado {
   display: flex;
   justify-content: space-between;
@@ -295,7 +321,7 @@ button:focus-visible {
 }
 
 .panel {
-  background: rgba(255, 255, 255, 0.80);
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(117, 150, 177, 0.14);
   border-radius: 28px;

@@ -32,7 +32,7 @@
 /* Disposición principal en 2 columnas */
 .ventas-pantalla-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: 24px;
   align-items: start;
 }
@@ -124,14 +124,22 @@
 .catalogo-scroll {
   max-height: 520px;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
   padding-right: 4px;
   scrollbar-width: thin;
   scrollbar-color: #bfd1df #f7fafc;
 }
 
+.catalogo-scroll:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .catalogo-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -375,11 +383,17 @@
 }
 
 .col-articulo {
+  width: 30%;
   max-width: 170px;
+  min-width: 0;
+  white-space: normal;
 }
 
 .nombre-prod {
   display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-weight: 700;
   color: #16242f;
   line-height: 1.3;
