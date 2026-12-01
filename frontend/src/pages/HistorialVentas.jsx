@@ -5,6 +5,7 @@ import { BloqueCarga, EsqueletoTabla } from '../components/CargaUI'
 import { useErrorConAviso } from '../components/avisos'
 import { cerrarConAnimacion } from '../components/transiciones'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import AyudaTablaMovil from '../components/AyudaTablaMovil'
 import { consultarVentas, factura, fechaVenta, metodoPago, monto } from './apiVentas'
 import './HistorialVentas.css'
 
@@ -15,6 +16,7 @@ function HistorialVentas({ cambiarPagina, origen }) {
   const [consulta, setConsulta] = useState({ filtros: inicial, pagina: 1 })
   const [resultado, setResultado] = useState(null)
   const [error, setError] = useErrorConAviso()
+  const [vistaTarjetasMovil, setVistaTarjetasMovil] = useState(false)
   const [seleccion, setSeleccion] = useState(null)
   const [detalle, setDetalle] = useState(null)
   const [errorDetalle, setErrorDetalle] = useErrorConAviso()
@@ -131,7 +133,42 @@ function HistorialVentas({ cambiarPagina, origen }) {
           { icono: 'detalle', texto: 'Ver detalle', ejecutar: () => abrirDetalle(ventaElegida) },
           { icono: 'imprimir', texto: 'Imprimir', ejecutar: () => abrirDetalle(ventaElegida, true) }
         ] : []} />
-        <div className="tabla-contenedor" role="region" aria-label="Historial de ventas" tabIndex={0}>
+        <button type="button" className="tabla-vista-movil"
+          aria-pressed={vistaTarjetasMovil}
+          onClick={() => setVistaTarjetasMovil((actual) => !actual)}>
+          {vistaTarjetasMovil ? 'Ver tabla' : 'Ver tarjetas'}
+        </button>
+        {vistaTarjetasMovil ? (
+          <div className="historial-tarjetas-movil" role="list" aria-label="Ventas registradas">
+            {filas.map((venta) => (
+              <article className="historial-tarjeta-movil" role="listitem" key={venta.id_venta}>
+                <label className="historial-tarjeta-seleccion">
+                  <input type="checkbox" checked={seleccionTabla.marcada(venta)}
+                    aria-label={'Seleccionar factura ' + factura(venta.id_venta)}
+                    onChange={() => seleccionTabla.alternar(venta.id_venta)} />
+                  Seleccionar venta
+                </label>
+                <h3>{factura(venta.id_venta)}</h3>
+                <dl>
+                  <div><dt>Fecha y hora</dt><dd>{fechaVenta(venta.fecha)}</dd></div>
+                  <div><dt>Cajero</dt><dd>{venta.cajero}</dd></div>
+                  <div><dt>Artículos</dt><dd>{venta.cantidad_articulos}</dd></div>
+                  <div><dt>Subtotal</dt><dd>{monto(venta.subtotal)}</dd></div>
+                  <div><dt>Descuento</dt><dd>{monto(venta.descuento)}</dd></div>
+                  <div><dt>Total</dt><dd>{monto(venta.total)}</dd></div>
+                  <div><dt>Método de pago</dt><dd>{metodoPago(venta.metodo_pago)}</dd></div>
+                </dl>
+              </article>
+            ))}
+            {error && <p className="tabla-vacia" role="alert">{error}</p>}
+            {!resultado && !error && <p className="tabla-vacia" role="status">Consultando ventas…</p>}
+            {resultado && !error && !filas.length && <p className="tabla-vacia">No hay ventas para esta consulta.</p>}
+          </div>
+        ) : (
+          <>
+        <AyudaTablaMovil id="ayuda-tabla-ventas" />
+        <div className="tabla-contenedor" role="region" aria-label="Historial de ventas"
+          aria-describedby="ayuda-tabla-ventas" tabIndex={0}>
           <table className="historial-tabla">
             <thead>
               <tr>
@@ -165,6 +202,8 @@ function HistorialVentas({ cambiarPagina, origen }) {
             </tbody>
           </table>
         </div>
+          </>
+        )}
 
         {resultado?.count > 0 && (
           <nav className="historial-paginacion" aria-label="Páginas de ventas">

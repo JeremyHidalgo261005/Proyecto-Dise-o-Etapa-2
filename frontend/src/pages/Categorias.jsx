@@ -1,6 +1,7 @@
 import { IndicadorCarga, TablaEnCarga } from '../components/CargaUI'
 import { useErrorConAviso, useNotificar } from '../components/avisos'
 import { cerrarConAnimacion } from '../components/transiciones'
+import AyudaTablaMovil from '../components/AyudaTablaMovil'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ConfirmarLote from '../components/ConfirmarLote'
@@ -445,7 +446,11 @@ function Categorias({ cambiarPagina }) {
         {cargando ? (
           <TablaEnCarga columnas={4} mensaje="Cargando categorías…" />
         ) : !errorCarga && (
-          <div className="tabla-contenedor categorias-tabla-scroll">
+          <>
+          <AyudaTablaMovil id="ayuda-tabla-categorias" />
+          <div className="tabla-contenedor categorias-tabla-scroll"
+            role="region" aria-label="Tabla de categorías registradas"
+            aria-describedby="ayuda-tabla-categorias" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -477,6 +482,7 @@ function Categorias({ cambiarPagina }) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

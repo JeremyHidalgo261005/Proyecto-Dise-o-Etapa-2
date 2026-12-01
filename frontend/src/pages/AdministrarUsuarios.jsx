@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import ConfirmarLote from '../components/ConfirmarLote'
 import { BarraSeleccion, CabeceraSeleccion, CeldaSeleccion } from '../components/SeleccionTabla'
 import { useSeleccionTabla } from '../components/useSeleccionTabla'
+import AyudaTablaMovil from '../components/AyudaTablaMovil'
 import { consultarUsuarios, guardarUsuarios } from './apiUsuarios'
 import './Usuarios.css'
 
@@ -200,7 +201,9 @@ function AdministrarUsuarios({ usuarioActual, cambiarPagina, onPerfilActualizado
           },
           ...accionesEstado
         ]} />
-        <div className="tabla-contenedor" role="region" aria-label="Usuarios registrados" tabIndex={0}>
+        <AyudaTablaMovil id="ayuda-tabla-usuarios" />
+        <div className="tabla-contenedor" role="region" aria-label="Usuarios registrados"
+          aria-describedby="ayuda-tabla-usuarios" tabIndex={0}>
           <table className="usuarios-tabla">
             <thead><tr><CabeceraSeleccion seleccion={seleccion} deshabilitada={cargando || Boolean(error) || !usuarios.length} /><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead>
             <tbody>
