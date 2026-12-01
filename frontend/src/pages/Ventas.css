@@ -375,11 +375,17 @@
 }
 
 .col-articulo {
+  width: 30%;
   max-width: 170px;
+  min-width: 0;
+  white-space: normal;
 }
 
 .nombre-prod {
   display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-weight: 700;
   color: #16192f;
   line-height: 1.3;

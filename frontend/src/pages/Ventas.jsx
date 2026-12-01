@@ -93,6 +93,25 @@ function Ventas({ cambiarPagina, usuario }) {
   const [ventaExitosa, setVentaExitosa] = useState(null)
 
   const inputBuscarRef = useRef(null)
+  const facturaScrollRef = useRef(null)
+  const desplazarFacturaTrasAgregar = useRef(false)
+
+  useEffect(() => {
+    if (!desplazarFacturaTrasAgregar.current) return
+
+    const contenedor = facturaScrollRef.current
+    if (!contenedor) return
+
+    desplazarFacturaTrasAgregar.current = false
+    const movimientoReducido = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    contenedor.scrollTo({
+      top: contenedor.scrollHeight,
+      behavior: movimientoReducido ? 'auto' : 'smooth'
+    })
+  }, [itemsFactura])
 
   // Cargar productos desde la API
   useEffect(() => {
@@ -124,6 +143,7 @@ function Ventas({ cambiarPagina, usuario }) {
   function agregarProducto(producto) {
     if (!producto) return
 
+    desplazarFacturaTrasAgregar.current = true
     setItemsFactura((anteriores) => {
       const indice = anteriores.findIndex((it) => it.producto.id === producto.id)
       if (indice >= 0) {
@@ -540,7 +560,7 @@ function Ventas({ cambiarPagina, usuario }) {
           </div>
 
           {/* TABLA DE LA FACTURA */}
-          <div className="factura-cuerpo-tabla"
+          <div className="factura-cuerpo-tabla" ref={facturaScrollRef}
             role={itemsFactura.length ? 'region' : undefined}
             aria-label={itemsFactura.length ? 'Artículos de la factura' : undefined}
             tabIndex={itemsFactura.length ? 0 : undefined}>
