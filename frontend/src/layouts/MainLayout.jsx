@@ -34,7 +34,7 @@ function MainLayout({
       />
 
       {/* CONTENIDO PRINCIPAL */}
-      <main className="contenido">
+      <main className={`contenido ${pagina === 'Ventas' ? 'contenido-ventas' : ''}`}>
 
         {/* ENCABEZADO DE LA PÁGINA */}
         <header className="encabezado encabezado-con-perfil">
