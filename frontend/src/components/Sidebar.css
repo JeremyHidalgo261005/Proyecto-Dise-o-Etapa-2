@@ -8,10 +8,11 @@
   min-width: 250px;
   min-height: 100vh;
 
-  background:
-    radial-gradient(ellipse at 18% 0%, rgba(164, 176, 255, .3), transparent 38%),
-    radial-gradient(ellipse at 100% 62%, rgba(39, 135, 234, .34), transparent 44%),
-    linear-gradient(160deg, var(--color-navy) 0%, var(--color-blue-strong) 58%, #174b98 100%);
+  background: linear-gradient(
+    180deg,
+    #14212b 0%,
+    #172938 100%
+  );
 
   display: flex;
   flex-direction: column;
@@ -29,6 +30,10 @@
   position: relative;
   z-index: 10;
 }
+
+.sidebar { background: linear-gradient(180deg, var(--color-secundario-oscuro), #102f49); }
+.logo-icono, .menu-opcion.activo { background: var(--color-acento); color: #ffffff; }
+.sidebar-toggle:focus-visible { outline-color: var(--color-acento); }
 
 /* ========================================
    ENCABEZADO Y LOGO
@@ -56,11 +61,11 @@
 .logo-icono {
   background: linear-gradient(
     135deg,
-    var(--color-coral),
-    var(--color-coral-light)
+    #ffb899,
+    #ff9c72
   );
 
-  color: var(--color-navy);
+  color: #15232f;
 
   width: 45px;
   height: 45px;
@@ -90,7 +95,7 @@
 }
 
 .sidebar-logo p {
-  color: #c9ccdf;
+  color: #c9d5df;
   font-size: 11px;
   margin: 5px 0 0;
 }
@@ -125,7 +130,7 @@
 }
 
 .sidebar-toggle:focus-visible {
-  outline: 2px solid var(--color-lavender);
+  outline: 2px solid #ffb899;
   outline-offset: 3px;
 }
 
@@ -144,7 +149,7 @@
   min-height: 46px;
 
   background: transparent;
-  color: #e8eaf5;
+  color: #e8eff5;
 
   border: none;
   border-radius: 12px;
@@ -172,11 +177,11 @@
 .menu-opcion.activo {
   background: linear-gradient(
     135deg,
-    var(--color-coral),
-    var(--color-coral-light)
+    #ffa27a,
+    #ff9567
   );
 
-  color: var(--color-navy);
+  color: #16242f;
   font-weight: 800;
 }
 
@@ -220,7 +225,7 @@
 .sidebar-footer {
   margin-top: auto;
 
-  border-top: 1px solid #434761;
+  border-top: 1px solid #435361;
 
   padding: 20px 4px 0;
 }
@@ -245,11 +250,11 @@
 
   background: linear-gradient(
     135deg,
-    var(--color-coral),
-    var(--color-coral-light)
+    #ffb899,
+    #ff9c72
   );
 
-  color: var(--color-navy);
+  color: #15232f;
 
   display: flex;
   align-items: center;
@@ -281,7 +286,7 @@
 }
 
 .usuario-rol {
-  color: #c9ccdf;
+  color: #c9d5df;
   font-size: 11px;
 }
 
@@ -316,8 +321,8 @@
 }
 
 .sidebar-cerrar-sesion:hover {
-  background: rgba(255, 138, 114, 0.18);
-  border-color: rgba(255, 170, 153, 0.4);
+  background: rgba(255, 156, 114, 0.18);
+  border-color: rgba(255, 184, 153, 0.4);
 }
 
 .sidebar-cerrar-sesion:disabled {
@@ -512,7 +517,7 @@
 
   .movil-toggle-icono {
     font-size: 16px;
-    color: var(--color-coral-light);
+    color: #ffb899;
   }
 
   .movil-toggle-texto {
@@ -576,8 +581,8 @@
 
   .menu-opcion.activo,
   .sidebar.contraido .menu-opcion.activo {
-    background: linear-gradient(135deg, rgba(255, 170, 153, 0.22), rgba(255, 138, 114, 0.12));
-    border-color: rgba(255, 170, 153, 0.4);
+    background: linear-gradient(135deg, rgba(255, 184, 153, 0.22), rgba(255, 156, 114, 0.12));
+    border-color: rgba(255, 184, 153, 0.4);
     color: #ffffff;
   }
 

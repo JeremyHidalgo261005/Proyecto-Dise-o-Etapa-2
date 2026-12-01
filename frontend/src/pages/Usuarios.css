@@ -22,9 +22,9 @@
 .usuarios-editor {
   padding: 16px;
   margin-bottom: 20px;
-  border: 1px solid #d8dbeb;
+  border: 1px solid #d8e2eb;
   border-radius: 16px;
-  background: #f8f9fe;
+  background: #f8fbfe;
 }
 
 .usuarios-editor h3 {
@@ -33,16 +33,16 @@
 
 .usuarios-formulario input::placeholder,
 .usuarios-formulario select:required:invalid {
-  color: #656670;
+  color: #5e6c77;
   opacity: 1;
 }
 
 .usuarios-formulario select option:not([value=""]) {
-  color: #16192f;
+  color: #16242f;
 }
 
 .usuario-obligatorio {
-  color: #a83720;
+  color: #a84920;
 }
 
 .usuarios-tabla {

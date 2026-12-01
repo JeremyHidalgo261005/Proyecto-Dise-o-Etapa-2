@@ -4,35 +4,48 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  /* Tokens semánticos de la interfaz. */
-  --color-background: #F1F5FC;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #EDF1FB;
-  --color-text-primary: #25395C;
-  --color-text-secondary: #647594;
-  --color-border: #DCE3F2;
-  --color-action: #1C67D2;
-  --color-action-hover: #1556B5;
-  --color-accent: #2787EA;
-  --color-focus: #A4B0FF;
-  --color-success: #287D57;
-  --color-success-surface: #E8F5EC;
-  --color-success-border: #B9DDC4;
-  --color-warning: #8C5B00;
-  --color-warning-surface: #FFF6E2;
-  --color-warning-border: #EAD39D;
-  --color-danger: #B03A23;
-  --color-danger-surface: #FFF2EF;
-  --color-danger-border: #F3C4BB;
-  --color-on-action: #FFFFFF;
+  /* Tres matices base: azul, teal análogo y terracota complementario.
+     Los fondos, bordes y textos usan tintes de esos mismos matices. */
+  --color-dominante: #eaf2f8;
+  --color-superficie: #f5f9fc;
+  --color-secundario: #245f91;
+  --color-secundario-oscuro: #173f63;
+  --color-secundario-suave: #dcebf5;
+  --color-analogo: #18745f;
+  --color-acento: #c75b32;
+  --color-acento-oscuro: #963d20;
+  --color-texto: #19364f;
+  --color-texto-secundario: #516c81;
+  --color-borde: #c4d7e5;
 
-  /* Alias conservados para las hojas de estilo existentes. */
+  /* Alias semánticos usados por los estilos añadidos en fase-3. */
+  --color-background: var(--color-dominante);
+  --color-surface: var(--color-superficie);
+  --color-surface-muted: var(--color-secundario-suave);
+  --color-text-primary: var(--color-texto);
+  --color-text-secondary: var(--color-texto-secundario);
+  --color-border: var(--color-borde);
+  --color-action: var(--color-secundario);
+  --color-action-hover: var(--color-secundario-oscuro);
+  --color-accent: var(--color-acento);
+  --color-focus: #3d6a8e;
+  --color-success: var(--color-analogo);
+  --color-success-surface: #e8f5f2;
+  --color-success-border: #c8e6df;
+  --color-warning: #8c5b00;
+  --color-warning-surface: #fff6e2;
+  --color-warning-border: #ead39d;
+  --color-danger: var(--color-acento-oscuro);
+  --color-danger-surface: #fff1eb;
+  --color-danger-border: #ffdccd;
+  --color-on-action: #ffffff;
+
   --color-navy: var(--color-text-primary);
-  --color-blue: var(--color-accent);
-  --color-blue-strong: var(--color-action);
+  --color-blue: var(--color-secundario);
+  --color-blue-strong: var(--color-secundario-oscuro);
   --color-lavender: var(--color-focus);
-  --color-coral: #EA7166;
-  --color-coral-light: #FCA78A;
+  --color-coral: var(--color-acento);
+  --color-coral-light: #ffb899;
   --color-canvas: var(--color-background);
   --color-text: var(--color-text-primary);
   --color-muted: var(--color-text-secondary);
@@ -45,8 +58,8 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--color-background);
-  color: var(--color-text-primary);
+  background: var(--color-dominante);
+  color: var(--color-texto);
 }
 
 button {
