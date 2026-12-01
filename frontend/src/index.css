@@ -3,6 +3,39 @@
   font-family: Arial, Helvetica, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+
+  /* Tokens semánticos de la interfaz. */
+  --color-background: #F1F5FC;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EDF1FB;
+  --color-text-primary: #25395C;
+  --color-text-secondary: #647594;
+  --color-border: #DCE3F2;
+  --color-action: #1C67D2;
+  --color-action-hover: #1556B5;
+  --color-accent: #2787EA;
+  --color-focus: #A4B0FF;
+  --color-success: #287D57;
+  --color-success-surface: #E8F5EC;
+  --color-success-border: #B9DDC4;
+  --color-warning: #8C5B00;
+  --color-warning-surface: #FFF6E2;
+  --color-warning-border: #EAD39D;
+  --color-danger: #B03A23;
+  --color-danger-surface: #FFF2EF;
+  --color-danger-border: #F3C4BB;
+  --color-on-action: #FFFFFF;
+
+  /* Alias conservados para las hojas de estilo existentes. */
+  --color-navy: var(--color-text-primary);
+  --color-blue: var(--color-accent);
+  --color-blue-strong: var(--color-action);
+  --color-lavender: var(--color-focus);
+  --color-coral: #EA7166;
+  --color-coral-light: #FCA78A;
+  --color-canvas: var(--color-background);
+  --color-text: var(--color-text-primary);
+  --color-muted: var(--color-text-secondary);
 }
 
 * {
@@ -12,7 +45,8 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #faf5ee;
+  background: var(--color-background);
+  color: var(--color-text-primary);
 }
 
 button {

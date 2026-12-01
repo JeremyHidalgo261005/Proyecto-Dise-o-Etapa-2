@@ -8,11 +8,10 @@
   min-width: 250px;
   min-height: 100vh;
 
-  background: linear-gradient(
-    180deg,
-    #20142b 0%,
-    #2b1738 100%
-  );
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(164, 176, 255, .3), transparent 38%),
+    radial-gradient(ellipse at 100% 62%, rgba(39, 135, 234, .34), transparent 44%),
+    linear-gradient(160deg, var(--color-navy) 0%, var(--color-blue-strong) 58%, #174b98 100%);
 
   display: flex;
   flex-direction: column;
@@ -57,11 +56,11 @@
 .logo-icono {
   background: linear-gradient(
     135deg,
-    #ffb199,
-    #ff8e72
+    var(--color-coral),
+    var(--color-coral-light)
   );
 
-  color: #24152f;
+  color: var(--color-navy);
 
   width: 45px;
   height: 45px;
@@ -91,7 +90,7 @@
 }
 
 .sidebar-logo p {
-  color: #d6c9df;
+  color: #c9ccdf;
   font-size: 11px;
   margin: 5px 0 0;
 }
@@ -126,7 +125,7 @@
 }
 
 .sidebar-toggle:focus-visible {
-  outline: 2px solid #ffb199;
+  outline: 2px solid var(--color-lavender);
   outline-offset: 3px;
 }
 
@@ -145,7 +144,7 @@
   min-height: 46px;
 
   background: transparent;
-  color: #f0e8f5;
+  color: #e8eaf5;
 
   border: none;
   border-radius: 12px;
@@ -173,11 +172,11 @@
 .menu-opcion.activo {
   background: linear-gradient(
     135deg,
-    #ff9f7a,
-    #ff7f67
+    var(--color-coral),
+    var(--color-coral-light)
   );
 
-  color: #23162f;
+  color: var(--color-navy);
   font-weight: 800;
 }
 
@@ -221,7 +220,7 @@
 .sidebar-footer {
   margin-top: auto;
 
-  border-top: 1px solid #594361;
+  border-top: 1px solid #434761;
 
   padding: 20px 4px 0;
 }
@@ -246,11 +245,11 @@
 
   background: linear-gradient(
     135deg,
-    #ffb199,
-    #ff8e72
+    var(--color-coral),
+    var(--color-coral-light)
   );
 
-  color: #24152f;
+  color: var(--color-navy);
 
   display: flex;
   align-items: center;
@@ -282,7 +281,7 @@
 }
 
 .usuario-rol {
-  color: #d6c9df;
+  color: #c9ccdf;
   font-size: 11px;
 }
 
@@ -317,8 +316,8 @@
 }
 
 .sidebar-cerrar-sesion:hover {
-  background: rgba(255, 142, 114, 0.18);
-  border-color: rgba(255, 177, 153, 0.4);
+  background: rgba(255, 138, 114, 0.18);
+  border-color: rgba(255, 170, 153, 0.4);
 }
 
 .sidebar-cerrar-sesion:disabled {
@@ -514,7 +513,7 @@
 
   .movil-toggle-icono {
     font-size: 16px;
-    color: #ffb199;
+    color: var(--color-coral-light);
   }
 
   .movil-toggle-texto {
@@ -578,8 +577,8 @@
 
   .menu-opcion.activo,
   .sidebar.contraido .menu-opcion.activo {
-    background: linear-gradient(135deg, rgba(255, 177, 153, 0.22), rgba(255, 142, 114, 0.12));
-    border-color: rgba(255, 177, 153, 0.4);
+    background: linear-gradient(135deg, rgba(255, 170, 153, 0.22), rgba(255, 138, 114, 0.12));
+    border-color: rgba(255, 170, 153, 0.4);
     color: #ffffff;
   }
 
